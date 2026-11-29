@@ -125,9 +125,9 @@ const career = [
         </ul>
 
         <h2>Production scars</h2>
-        <p>Three failures from messaging-platform and agent integration work. None of them raised an error — each was quietly wrong, and expensive precisely because quiet:</p>
+        <p>Three failures from messaging-platform and agent integration work (my open-source Feishu plugin — code public). None raised an error — each was quietly wrong, and expensive precisely because quiet:</p>
         <ul>
-          <li>A system-reused PID made a stale lock look valid; sessions deadlocked forever → locks now keyed per session, not per PID.</li>
+          <li>The inbound gateway is single-leader; lock freshness was file-mtime only. A crashed holder left the lock in place — ~17 minutes of nobody processing messages → added a pid-liveness check; then container restarts reused PID 1, making dead locks read as alive → the lock now fingerprints the holder by pid + process start time, so stale locks get taken over immediately.</li>
           <li>The platform redelivered a message late; an expired command executed as new → a 120-second validity window now drops stale commands outright.</li>
           <li>Field names differed across two sides; the fallback branch failed silently → strict field validation. Fail loudly instead of degrading quietly.</li>
         </ul>
