@@ -60,6 +60,17 @@ draft: false
 
 **加一条短记**：复制 `src/content/notes/_template.md`。短记 = 一个判断 + 最多两段展开。
 
+**从知识库同步**（Obsidian vault → 这里，零模型、零网络）：
+
+```bash
+npm run sync              # 预检：只校验，不写文件
+npm run sync -- --write   # 写进 src/content/posts/（status: draft 的会写成 draft: true，不上线）
+```
+
+规则固定在 `scripts/sync-vault.mjs` + `scripts/content-taxonomy.json`：正文逐字复制，只按固定规则剥掉
+正文自带的 H1 和 `## 待办`；缺 `slug`、日期格式不对、标签不在词表、超过 3 个标签一律报错退出，
+**不自动修正**；目标文件已存在且内容不同时拒绝覆盖（`--force` 才覆盖）。
+
 **加一个项目**：在 `src/content/projects/` 新建 `<slug>.md`，正文写 case study
 （背景 / 做法 / 结果 / 学到什么）。文章里 `project: <slug>` 会自动在两个页面互挂链接。
 

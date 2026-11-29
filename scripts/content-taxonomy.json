@@ -1,0 +1,19 @@
+{
+  "$comment": "写作内容的受控词表（每篇 ≤3 个，见 src/content/writing/_template.md）。改这里 = 改发布规则。",
+  "maxPerPost": 3,
+  "tags": [
+    "独立站",
+    "GEO",
+    "AI搜索",
+    "Shopify",
+    "Agent",
+    "工程日志",
+    "AI",
+    "需求",
+    "副业",
+    "投资",
+    "纪律",
+    "工程",
+    "职业"
+  ]
+}
