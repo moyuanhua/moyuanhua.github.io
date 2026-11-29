@@ -10,73 +10,87 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const BASE = import.meta.env.BASE_URL;
-const { title, tagline, role, period, stack, repo, live } = project.data;
+
+// 互证：文章 frontmatter 里 project: <slug> 的，都挂在这里。
+const relatedPosts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft && p.data.project === project.id)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const dateFmt = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
 ---
 
-<BaseLayout title={`${title} · moyuanhua`} description={project.data.description}>
-  <article class="mx-auto max-w-3xl px-6 py-16">
-    <a
-      href={`${BASE}projects`}
-      class="inline-flex items-center gap-1 font-mono text-xs text-text-muted hover:text-[var(--color-accent)] transition-colors"
-    >
-      ← 返回项目
-    </a>
-
-    <header class="mt-8 mb-12">
-      <h1 class="font-heading text-3xl sm:text-4xl font-medium text-text leading-tight tracking-tight">{title}</h1>
-      {tagline && <p class="mt-4 text-lg text-text-muted leading-relaxed">{tagline}</p>}
-
-      <dl class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-b py-5" style="border-color: var(--color-border);">
-        {role && (
+<BaseLayout title={`${project.data.title} · 莫远华`} description={project.data.description}>
+  <article class="grid pt-14 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <!-- 左侧元信息栏 -->
+    <aside class="hidden md:block">
+      <a href={`${BASE}projects`} class="kicker hover:text-accent">← 项目</a>
+      <div class="sticky top-8 mt-9 space-y-6">
+        {project.data.period && (
           <div>
-            <dt class="font-mono text-[0.65rem] uppercase tracking-wider text-text-faint">角色</dt>
-            <dd class="mt-1 text-sm text-text">{role}</dd>
+            <p class="kicker border-l-2 border-line-strong pl-2.5">时期</p>
+            <p class="mt-1.5 pl-[13px] font-mono text-[12px] text-muted">{project.data.period}</p>
           </div>
         )}
-        {period && (
+        <div>
+          <p class="kicker border-l-2 border-line-strong pl-2.5">状态</p>
+          <p class="mt-1.5 pl-[13px] text-[12px] text-muted">
+            {project.data.status === 'active' ? '进行中' : project.data.status === 'paused' ? '暂停' : '已归档'}
+          </p>
+        </div>
+        {project.data.role && (
           <div>
-            <dt class="font-mono text-[0.65rem] uppercase tracking-wider text-text-faint">时间</dt>
-            <dd class="mt-1 text-sm text-text">{period}</dd>
+            <p class="kicker border-l-2 border-line-strong pl-2.5">角色</p>
+            <p class="mt-1.5 pl-[13px] text-[12px] text-muted">{project.data.role}</p>
           </div>
         )}
-        {stack.length > 0 && (
+        {project.data.stack.length > 0 && (
           <div>
-            <dt class="font-mono text-[0.65rem] uppercase tracking-wider text-text-faint">技术</dt>
-            <dd class="mt-1 text-sm text-text">{stack.join(' · ')}</dd>
+            <p class="kicker border-l-2 border-line-strong pl-2.5">技术</p>
+            <ul class="mt-1.5 list-none space-y-1 pl-[13px]">
+              {project.data.stack.map((s) => (
+                <li class="font-mono text-[12px] text-muted">{s}</li>
+              ))}
+            </ul>
           </div>
         )}
-      </dl>
-
-      {(repo || live) && (
-        <div class="flex gap-3 mt-8 flex-wrap">
-          {live && (
-            <a
-              href={live}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[6px] font-medium text-sm transition-colors"
-              style="background: var(--color-accent); color: var(--color-bg);"
-            >
-              访问
+        {project.data.repo && (
+          <div>
+            <p class="kicker border-l-2 border-line-strong pl-2.5">仓库</p>
+            <a href={project.data.repo} target="_blank" rel="noopener noreferrer" class="mt-1.5 block pl-[13px] font-mono text-[12px] text-accent hover:underline">
+              GitHub ↗
             </a>
-          )}
-          {repo && (
-            <a
-              href={repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[6px] border font-medium text-sm transition-colors"
-              style="border-color: var(--color-border); color: var(--color-text);"
-            >
-              GitHub
+          </div>
+        )}
+      </div>
+    </aside>
+
+    <div class="min-w-0">
+      <a href={`${BASE}projects`} class="kicker hover:text-accent md:hidden">← 项目</a>
+      <header class="mt-3 border-b border-line pb-8 md:mt-0">
+        <h1 class="font-heading text-[clamp(30px,4vw,40px)] font-semibold leading-[1.3] text-ink">{project.data.title}</h1>
+        <p class="mt-3 text-[15.5px] leading-[1.8] text-muted">{project.data.tagline}</p>
+        <p class="kicker mt-5 md:hidden">
+          {project.data.period}
+          {project.data.stack.length > 0 && ` · ${project.data.stack.join(' / ')}`}
+        </p>
+      </header>
+
+      <div class="prose-content max-w-[46em] pt-8">
+        <Content />
+      </div>
+
+      {relatedPosts.length > 0 && (
+        <div class="mt-12 max-w-[46em] border-t border-line pt-5">
+          <p class="kicker">相关文章</p>
+          {relatedPosts.map((post) => (
+            <a href={`${BASE}posts/${post.id}`} class="group mt-2 flex items-baseline justify-between gap-4 no-underline">
+              <span class="font-heading text-[16px] font-semibold text-ink group-hover:text-accent">{post.data.title}</span>
+              <span class="kicker shrink-0">{dateFmt(post.data.date)}</span>
             </a>
-          )}
+          ))}
         </div>
       )}
-    </header>
-
-    <div class="prose-content">
-      <Content />
     </div>
   </article>
 </BaseLayout>

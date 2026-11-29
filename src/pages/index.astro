@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { career } from '../data/career';
 
 const BASE = import.meta.env.BASE_URL;
-const EMAIL = 'moyuanhua.ch@gmail.com';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const projects = (await getCollection('projects'))
   .filter((p) => !p.data.draft)
@@ -12,137 +16,122 @@ const projects = (await getCollection('projects'))
     return a.data.order - b.data.order;
   });
 
-const writing = (await getCollection('writing'))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// 关键数字：与已发布文章对账，改动时同步核对。
+const figures = [
+  { v: '77', l: '家独立站被逐一实测' },
+  { v: '53', l: 'AI 可发现性中位分' },
+  { v: '9', l: '家真正自己写过内容' },
+  { v: '12→6', l: '建站步骤压缩目标' },
+];
 
-const recent = writing.slice(0, 3);
-const featured = projects.slice(0, 3);
-const dateFmt = (d: Date) => d.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' });
+const recent = posts.slice(0, 3);
+const timeline = career.slice(0, 3);
+const dateFmt = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
 ---
 
-<BaseLayout
-  title="moyuanhua · 独立站 × AI 可见度"
-  description="懂 Shopify 跨境，也自己写代码造 AI 工具。记录「AI 怎么改变独立站生意」。"
->
-  <!-- 定位 -->
-  <section class="mx-auto max-w-3xl px-6 pt-20 pb-16">
-    <h1 class="font-heading text-4xl sm:text-5xl tracking-tight leading-[1.1] text-text font-medium">
-      moyuanhua
-    </h1>
-    <p class="mt-6 text-lg text-text-muted leading-relaxed max-w-[48ch]">
-      做了多年 Shopify 跨境，也自己写代码造 <span class="font-mono text-[var(--color-accent)]">AI 工具</span>。
-      这里记录<strong class="text-text">「AI 怎么改变独立站生意」</strong>——从 AI 搜索可见度，到 AI 售前客服。
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a
-        href={`${BASE}writing`}
-        class="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium transition-transform active:translate-y-px"
-        style="background: var(--color-accent); color: var(--color-bg);"
-      >
-        读文章
-      </a>
-      <a
-        href={`${BASE}projects`}
-        class="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium border transition-colors"
-        style="border-color: var(--color-border); color: var(--color-text);"
-      >
-        看项目
-      </a>
-      <a
-        href={`${BASE}about`}
-        class="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium border transition-colors"
-        style="border-color: var(--color-border); color: var(--color-text);"
-      >
-        关于 / 联系
-      </a>
+<BaseLayout title="莫远华 · 把 AI 落进生意里" description="11 年后端，现在在安克做独立站的售前 AI 和建站提效。这里写我亲手跑过的事——带数字，不带口号。">
+  <!-- 导言 -->
+  <section class="grid gap-y-2 border-b border-line pt-16 pb-7 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <p class="kicker pt-3">本期导言</p>
+    <div>
+      <h1 class="font-heading text-[clamp(34px,4.6vw,52px)] font-semibold leading-[1.24] tracking-[0.01em] text-ink">
+        把 AI 落进生意里，<br />然后记下它<em class="not-italic text-accent">到底有没有用</em>。
+      </h1>
+      <p class="mt-5 max-w-[36em] text-[16.5px] leading-[1.85] text-muted">
+        11 年后端。现在在安克做独立站的售前 AI 与建站提效。这里不放观点盘点，只放我亲手跑过、能量出数字的事。
+      </p>
     </div>
   </section>
 
-  {recent.length > 0 && (
-    <section class="mx-auto max-w-3xl px-6 pb-16">
-      <div class="flex items-baseline justify-between border-b pb-3 mb-6" style="border-color: var(--color-border);">
-        <h2 class="font-heading text-xl text-text font-medium">最新文章</h2>
-        <a href={`${BASE}writing`} class="font-mono text-xs text-text-muted hover:text-[var(--color-accent)] transition-colors">
-          全部 {writing.length}
-        </a>
-      </div>
-      <ul class="list-none p-0 space-y-6">
-        {recent.map((post) => (
-          <li>
-            <a href={`${BASE}writing/${post.id}`} class="group block">
-              <div class="flex items-center gap-2 flex-wrap">
-                <time class="font-mono text-xs text-text-faint uppercase tracking-wider">{dateFmt(post.data.date)}</time>
-                {post.data.tags.map((t) => (
-                  <span class="font-mono text-[0.65rem] text-text-faint">#{t}</span>
-                ))}
-              </div>
-              <h3 class="mt-1 font-heading text-lg text-text group-hover:text-[var(--color-accent)] transition-colors">
-                {post.data.title}
-              </h3>
-              <p class="mt-1 text-sm text-text-muted leading-relaxed">{post.data.description}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <!-- 关键数字 -->
+  <section class="grid gap-y-2 border-b border-line py-7 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <p class="kicker pt-2">关键数字</p>
+    <div class="grid grid-cols-2 gap-x-7 gap-y-6 sm:grid-cols-4">
+      {figures.map((f) => (
+        <div>
+          <div class="font-mono text-[30px] leading-none font-medium tracking-[-0.02em] text-ink">{f.v}</div>
+          <div class="mt-2 text-[11.5px] leading-snug text-faint">{f.l}</div>
+        </div>
+      ))}
+    </div>
+  </section>
 
-  {featured.length > 0 && (
-    <section class="mx-auto max-w-3xl px-6 pb-16">
-      <div class="flex items-baseline justify-between border-b pb-3 mb-6" style="border-color: var(--color-border);">
-        <h2 class="font-heading text-xl text-text font-medium">精选项目</h2>
-        <a href={`${BASE}projects`} class="font-mono text-xs text-text-muted hover:text-[var(--color-accent)] transition-colors">
-          全部 {projects.length}
-        </a>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {featured.map((project) => (
-          <a
-            href={`${BASE}projects/${project.id}`}
-            class="group block p-5 rounded-[6px] border transition-colors"
-            style="background: var(--color-surface); border-color: var(--color-border);"
-          >
-            <h3 class="font-heading text-base font-medium text-text group-hover:text-[var(--color-accent)] transition-colors">
-              {project.data.title}
-            </h3>
-            <p class="mt-2 text-sm text-text-muted leading-relaxed line-clamp-3">{project.data.description}</p>
-            {project.data.stack.length > 0 && (
-              <p class="mt-3 font-mono text-[0.65rem] uppercase tracking-wider text-text-faint">
-                {project.data.stack.slice(0, 3).join(' · ')}
+  <div class="grid md:grid-cols-[150px_1fr] md:gap-x-10">
+    <!-- 左侧元信息栏 -->
+    <aside class="hidden pt-10 md:block">
+      <p class="kicker border-l-2 border-line-strong pl-2.5">在做</p>
+      <p class="mt-2 text-[11.5px] leading-[1.7] text-faint">独立站售前 AI，配 1 名 PM，从需求到上线一个人推。</p>
+      <p class="kicker mt-6 border-l-2 border-line-strong pl-2.5">在写</p>
+      <p class="mt-2 text-[11.5px] leading-[1.7] text-faint">建站流程能不能靠 AI 从 12 步压到 6 步。</p>
+      <p class="kicker mt-6 border-l-2 border-line-strong pl-2.5">索引</p>
+      <p class="mt-2 font-mono text-[11px] leading-[2] text-faint">
+        文章 {String(posts.length).padStart(2, '0')}<br />
+        项目 {String(projects.length).padStart(2, '0')}<br />
+        履历 2015 —
+      </p>
+    </aside>
+
+    <div class="min-w-0">
+      <!-- 文章 -->
+      <section class="pt-10">
+        <div class="sec-head">
+          <h2>文章</h2>
+          <a href={`${BASE}posts`} class="kicker hover:text-accent">全部 {String(posts.length).padStart(2, '0')} →</a>
+        </div>
+        {recent.map((post, i) => (
+          <a href={`${BASE}posts/${post.id}`} class="group grid grid-cols-[64px_1fr] border-b border-line py-5 no-underline">
+            <p class="kicker pt-1.5">{String(i + 1).padStart(2, '0')}</p>
+            <div>
+              <h3 class="font-heading text-[19px] font-semibold leading-[1.5] text-ink group-hover:text-accent">{post.data.title}</h3>
+              <p class="mt-1.5 text-[14px] leading-[1.75] text-muted">{post.data.description}</p>
+              <p class="kicker mt-2.5">
+                {dateFmt(post.data.date)}
+                {post.data.tags.length > 0 && ` · ${post.data.tags.join(' / ')}`}
               </p>
-            )}
+            </div>
           </a>
         ))}
-      </div>
-    </section>
-  )}
+      </section>
 
-  <!-- 联系 -->
-  <section class="mx-auto max-w-3xl px-6 pb-24">
-    <div class="border-t pt-8" style="border-color: var(--color-border);">
-      <h2 class="font-heading text-xl text-text font-medium">联系</h2>
-      <p class="mt-3 text-text-muted leading-relaxed max-w-[46ch]">
-        独立站相关的 AI 问题，或想聊聊合作，直接找我。
-      </p>
-      <div class="mt-4 flex flex-wrap gap-3">
-        <a
-          href={`mailto:${EMAIL}`}
-          class="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium border transition-colors"
-          style="border-color: var(--color-border); color: var(--color-text);"
-        >
-          {EMAIL}
-        </a>
-        <a
-          href="https://github.com/moyuanhua"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-[6px] px-5 py-2.5 text-sm font-medium border transition-colors"
-          style="border-color: var(--color-border); color: var(--color-text);"
-        >
-          GitHub
-        </a>
-      </div>
+      <!-- 项目 -->
+      <section class="pt-14">
+        <div class="sec-head">
+          <h2>项目</h2>
+          <a href={`${BASE}projects`} class="kicker hover:text-accent">全部 {String(projects.length).padStart(2, '0')} →</a>
+        </div>
+        <div class="grid sm:grid-cols-2">
+          {projects.map((project, i) => (
+            <a
+              href={`${BASE}projects/${project.id}`}
+              class={`group block border-b border-line py-5 no-underline ${
+                i % 2 === 0 ? 'sm:pr-7 sm:border-r' : 'sm:pl-7'
+              }`}
+            >
+              <p class="kicker text-accent">{String(i + 1).padStart(2, '0')}</p>
+              <h4 class="mt-1.5 font-heading text-[17px] font-semibold text-ink group-hover:text-accent">{project.data.title}</h4>
+              <p class="mt-1 text-[13px] leading-[1.7] text-muted">{project.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- 履历 -->
+      <section class="pt-14">
+        <div class="sec-head">
+          <h2>履历</h2>
+          <a href={`${BASE}resume`} class="kicker hover:text-accent">完整简历 →</a>
+        </div>
+        {timeline.map((job) => (
+          <div class="grid grid-cols-[110px_1fr] border-b border-line py-4">
+            <p class={`kicker pt-1 ${job.current ? 'text-accent' : ''}`}>{job.period}</p>
+            <div>
+              <h4 class="text-[15px] font-semibold text-ink">{job.org}</h4>
+              <p class="mt-0.5 text-[13px] leading-[1.7] text-muted">{job.role}{job.desc ? ` · ${job.desc}` : ''}</p>
+            </div>
+          </div>
+        ))}
+      </section>
     </div>
-  </section>
+  </div>
 </BaseLayout>

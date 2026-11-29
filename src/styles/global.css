@@ -1,61 +1,31 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Design tokens: dual-mode (light default, dark via prefers-color-scheme).
-   Single accent: teal. Warm neutrals. Do not add a second accent.
-
-   KEEP THIS @theme NON-INLINE.
-   `@theme inline` bakes the literal light value into every utility
-   (`.bg-bg { background-color: #f4f1ea }`, `.text-text { color: #1c1b18 }`),
-   so the prefers-color-scheme override below can never reach the utilities —
-   while hand-written rules such as `.prose-content { color: var(--color-text) }`
-   still do flip. In dark mode that painted dark-mode text (#ece8e1) over a
-   frozen light background (#f4f1ea): the resume body rendered at ~1.05:1
-   contrast, i.e. invisible. Non-inline keeps utilities on `var(--color-*)`,
-   so one source of truth drives every surface.
-   ────────────────────────────────────────────────────────────────────── */
+   v2 · 报告体 design tokens
+   纯白纸面 + 墨色 + 唯一强调色朱红。无暗色模式（这是刻意的：纸没有暗色）。
+   标题 = 宋体（本地优先，缺字体平台回退 Noto Serif SC 子集）
+   正文 = 黑体（Geist 拉丁 + 系统中文黑体）
+   元信息 = 等宽。三种字体各管一件事，不混用。
+   装饰预算为零：不圆角、不阴影、不卡片底色，只允许 1px 线。
+   ───────────────────────────────────────────────────────────────────── */
 @theme {
-  --color-bg:          #f4f1ea;
-  --color-surface:     #ece8dd;
-  --color-surface-2:   #e0dccf;
-  --color-text:        #1c1b18;
-  --color-text-muted:  rgba(28, 27, 24, 0.70);
-  --color-text-faint:  rgba(28, 27, 24, 0.64);
-  --color-accent:      #0f766e;
-  --color-accent-2:    #115e59;
-  --color-accent-soft: rgba(15, 118, 110, 0.10);
-  --color-border:      rgba(28, 27, 24, 0.10);
+  --color-paper:       #ffffff;
+  --color-ink:          #111110;
+  --color-muted:        #55524b;
+  --color-faint:        #98948a;
+  --color-line:         #e6e3db;
+  --color-line-strong:  #111110;
+  --color-accent:       #c8402f;
 
-  --font-heading: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body:    "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono:    "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
-
-:root {
-  color-scheme: light;
-}
-
-/* The only place tokens are re-declared. Everything above stays light-mode. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --color-bg:          #0f0d0b;
-    --color-surface:     #16120e;
-    --color-surface-2:   #1f1a14;
-    --color-text:        #ece8e1;
-    --color-text-muted:  rgba(236, 232, 225, 0.66);
-    --color-text-faint:  rgba(236, 232, 225, 0.54);
-    --color-accent:      #5eead4;
-    --color-accent-2:    #7fddd0;
-    --color-accent-soft: rgba(94, 234, 212, 0.12);
-    --color-border:      rgba(236, 232, 225, 0.10);
-  }
+  --font-heading: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+  --font-body: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 @layer base {
   html {
-    background: var(--color-bg);
-    color: var(--color-text);
+    background: var(--color-paper);
+    color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -64,130 +34,136 @@
   body {
     font-family: var(--font-body);
     font-size: 1rem;
-    line-height: 1.7;
+    line-height: 1.75;
     min-height: 100vh;
   }
 
   ::selection {
     background: var(--color-accent);
-    color: var(--color-bg);
+    color: var(--color-paper);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* 元信息小标：日期、编号、栏目名。全站唯一的「工程感」出口。 */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 0.656rem;   /* 10.5px */
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-faint);
   }
 
-  /* The prose styling hook. Every [slug] page wraps <Content /> in this. */
+  /* 栏目题：serif + 下边一条墨线。 */
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-line-strong);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.1rem;
+  }
+  .sec-head h2 {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+
+  /* ── 正文排版（文章 / 简历正文共用） ─────────────────────── */
   .prose-content {
-    color: var(--color-text);
-    line-height: 1.8;
-    font-size: 1.0625rem;
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.95;
   }
 
-  .prose-content h1,
   .prose-content h2,
   .prose-content h3,
   .prose-content h4 {
-    color: var(--color-text);
     font-family: var(--font-heading);
-    font-weight: 500;
-    margin-top: 1.8em;
-    margin-bottom: 0.6em;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.015em;
+    margin-top: 2.1em;
+    margin-bottom: 0.7em;
   }
+  .prose-content h2 {
+    font-size: 1.375rem;
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: 0.35em;
+  }
+  .prose-content h3 { font-size: 1.125rem; }
+  .prose-content h4 { font-size: 1rem; font-family: var(--font-body); font-weight: 600; }
 
-  .prose-content h1 { font-size: 2.25rem; }
-  .prose-content h2 { font-size: 1.75rem; }
-  .prose-content h3 { font-size: 1.4rem; }
-  .prose-content h4 { font-size: 1.2rem; }
-
-  .prose-content p  { margin-bottom: 1.1em; }
+  .prose-content p { margin-bottom: 1.15em; }
 
   .prose-content a {
     color: var(--color-accent);
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
-    transition: color 0.2s ease;
   }
-  .prose-content a:hover { color: var(--color-accent-2); }
+  .prose-content a:hover { text-decoration-thickness: 2px; }
 
   .prose-content code {
-    background: var(--color-surface-2);
-    color: var(--color-text);
-    padding: 0.15em 0.4em;
-    border-radius: 4px;
-    font-size: 0.875em;
     font-family: var(--font-mono);
-    font-weight: 500;
-    border: 1px solid var(--color-border);
+    font-size: 0.875em;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    padding: 0.1em 0.35em;
   }
 
   .prose-content pre {
-    background: var(--color-surface-2);
-    color: var(--color-text);
-    border: 1px solid var(--color-border);
-    border-radius: 6px;
-    padding: 1.25rem 1.5rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line-strong);
+    padding: 1.15rem 1.35rem;
     overflow-x: auto;
     margin-bottom: 1.2em;
-    line-height: 1.6;
+    line-height: 1.65;
     font-family: var(--font-mono);
+    font-size: 0.875rem;
   }
-  .prose-content pre code {
-    background: none;
-    padding: 0;
-    color: inherit;
-    border: none;
-    font-weight: 400;
-  }
+  .prose-content pre code { border: none; padding: 0; background: none; }
 
   .prose-content ul,
-  .prose-content ol {
-    padding-left: 1.4em;
-    margin-bottom: 1.1em;
-  }
-  .prose-content li { margin-bottom: 0.4em; }
+  .prose-content ol { padding-left: 1.5em; margin-bottom: 1.15em; }
+  .prose-content li { margin-bottom: 0.45em; }
+  .prose-content li::marker { color: var(--color-faint); }
 
   .prose-content blockquote {
     border-left: 2px solid var(--color-accent);
-    padding: 0.2em 0 0.2em 1.1em;
-    color: var(--color-text-muted);
-    margin: 1.3em 0;
+    padding: 0.15em 0 0.15em 1.1em;
+    margin: 1.4em 0;
+    color: var(--color-muted);
   }
 
   .prose-content img {
-    border-radius: 6px;
     max-width: 100%;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-line);
   }
 
   .prose-content table {
     width: 100%;
     border-collapse: collapse;
-    margin-bottom: 1.1em;
-    font-size: 0.95rem;
+    margin-bottom: 1.15em;
+    font-size: 0.9375rem;
   }
   .prose-content th,
   .prose-content td {
-    border: 1px solid var(--color-border);
-    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--color-line);
+    padding: 0.5rem 0.8rem;
     text-align: left;
+    vertical-align: top;
   }
-  .prose-content th {
-    background: var(--color-surface-2);
-    font-weight: 600;
-  }
+  .prose-content thead th { border-bottom: 1px solid var(--color-line-strong); }
 
-  .prose-content hr {
-    border: none;
-    border-top: 1px solid var(--color-border);
-    margin: 2.2em 0;
-  }
-
-  .prose-content strong { color: var(--color-text); font-weight: 600; }
-  .prose-content em { font-style: italic; }
+  .prose-content hr { border: none; border-top: 1px solid var(--color-line); margin: 2.4em 0; }
+  .prose-content strong { font-weight: 600; }
 }

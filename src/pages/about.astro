@@ -3,41 +3,45 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const EMAIL = 'moyuanhua.ch@gmail.com';
 ---
 
-<BaseLayout title="关于 · moyuanhua" description="moyuanhua：懂 Shopify 跨境，也自己写代码造 AI 工具。">
-  <section class="mx-auto max-w-3xl px-6 py-20">
-    <h1 class="font-heading text-4xl sm:text-5xl tracking-tight text-text font-medium">关于</h1>
+<BaseLayout title="关于 · 莫远华" description="莫远华：11 年后端，现在在安克做独立站的售前 AI 和建站提效。">
+  <article class="grid pt-14 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <aside class="hidden md:block">
+      <div class="sticky top-8">
+        <p class="kicker border-l-2 border-line-strong pl-2.5">本刊</p>
+        <p class="mt-1.5 pl-[13px] text-[11.5px] leading-[1.7] text-faint">不定期出版。只发我亲手跑过、量得出数字的事。</p>
+      </div>
+    </aside>
 
-    <div class="prose-content mt-10">
-      <p>
-        我是<strong>moyuanhua</strong>。做了多年 Shopify 跨境电商，独立站的选品、投放、运营都一手做过；
-        同时一直在写代码——早期小程序、Vue、EggJS，现在主要造
-        <strong>让 AI Agent 更好用的工具</strong>。
-      </p>
-      <p>
-        现在这两件事合成了一件：<strong>用 AI 改变独立站这门生意</strong>。
-        我在研究 AI 搜索时代一家店怎么被"找到"（GEO / AI 可见度），
-        也在做 AI 怎么把 AI 带来的流量"接住"（AI 售前客服）。
-      </p>
+    <div class="min-w-0">
+      <header class="border-b border-line pb-8">
+        <h1 class="font-heading text-[clamp(30px,4vw,40px)] font-semibold text-ink">关于</h1>
+      </header>
 
-      <h2>在做的事</h2>
-      <ul>
-        <li>独立站的<strong> AI 可见度</strong>：站点技术改造（llms.txt / 结构化事实 / 商品 feed）+ 跨模型提及率监测</li>
-        <li>电商 <strong>AI 售前客服</strong>：LangChain / LangGraph + Shopify，把 AI 流量接成订单</li>
-        <li>让 Agent 接管一部分工程：把 OpenCode 接进飞书，权限审批在卡片上点按钮</li>
-      </ul>
+      <div class="prose-content max-w-[46em] pt-8">
+        <p>
+          我是<strong>莫远华</strong>（moyuanhua）。2015 年开始写代码，先 .NET 后 Node；
+          做过在线问诊、社区约号，2018 年自己创业失败过一次；
+          现在在安克创新做跨境电商独立站——售前 AI 和建站提效，从需求到上线一个人推。
+        </p>
+        <p>
+          这个站记的是同一件事的不同侧面：<strong>AI 到底有没有落进生意里</strong>。
+          所以这里大多是实测和复盘，少有观点盘点。
+        </p>
 
-      <h2>这个站</h2>
-      <p>
-        用 Astro 静态生成，内容以 HTML 优先的方式写作（<code>src/content/</code> 下的 Markdown 正文可直接写 HTML），
-        部署在 GitHub Pages。没有后端，没有数据库。文章主要在<strong>飞书知识库</strong>里写，再同步到这里。
-      </p>
+        <h2>内容怎么来的</h2>
+        <p>
+          先在我的知识库（Obsidian，Git 管理）里收集和整理，成文之后发布到这里。
+          站点用 Astro 静态生成，正文以 HTML 优先的方式写作，部署在 GitHub Pages——没有后端，没有数据库。
+          同时提供 <a href="/llms.txt">llms.txt</a> 与 <a href="/rss.xml">RSS</a>，欢迎机器和人来读。
+        </p>
 
-      <h2>联系</h2>
-      <!-- TODO: 补微信号 / 微信二维码 -->
-      <ul>
-        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-        <li><a href="https://github.com/moyuanhua" target="_blank" rel="noopener noreferrer">github.com/moyuanhua</a></li>
-      </ul>
+        <h2>联系</h2>
+        <!-- TODO: 补微信号 / 微信二维码 -->
+        <ul>
+          <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+          <li><a href="https://github.com/moyuanhua" target="_blank" rel="noopener noreferrer">github.com/moyuanhua</a></li>
+        </ul>
+      </div>
     </div>
-  </section>
+  </article>
 </BaseLayout>

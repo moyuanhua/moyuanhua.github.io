@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const BASE = import.meta.env.BASE_URL;
+const notes = (await getCollection('notes'))
+  .filter((n) => !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const dateFmt = (d: Date) =>
+  d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
+---
+
+<BaseLayout title="短记 · 莫远华" description="短记：一个判断、一段经验。不进时间线，只按日期排。">
+  <section class="pt-14">
+    <div class="sec-head">
+      <h2>短记</h2>
+      <p class="kicker">共 {String(notes.length).padStart(2, '0')} 条</p>
+    </div>
+    <p class="mt-4 max-w-[42em] text-[13.5px] leading-[1.8] text-muted">
+      一个判断、一段踩过的坑，一百字上下。比文章碎，比文章诚实——大部分知识其实长这样。
+    </p>
+
+    {notes.map((note) => (
+      <a href={`${BASE}notes/${note.id}`} class="group grid grid-cols-[86px_1fr] border-b border-line py-5 no-underline">
+        <p class="kicker pt-1">{dateFmt(note.data.date)}</p>
+        <div>
+          <h3 class="text-[16px] font-semibold leading-[1.55] text-ink group-hover:text-accent">{note.data.title}</h3>
+          {note.data.description && (
+            <p class="mt-1.5 text-[13.5px] leading-[1.75] text-muted">{note.data.description}</p>
+          )}
+          {note.data.tags.length > 0 && <p class="kicker mt-2">{note.data.tags.join(' / ')}</p>}
+        </div>
+      </a>
+    ))}
+
+    {notes.length === 0 && <p class="py-16 text-center text-muted">还没有短记。</p>}
+  </section>
+</BaseLayout>

@@ -4,6 +4,7 @@ description: 给 77 家独立站跑的「AI 可发现性」实测。中位分 53
 date: 2026-10-11
 type: essay
 tags: [独立站, AI搜索, GEO]
+project: geo-landing
 updated: 2026-11-01
 draft: false
 ---
