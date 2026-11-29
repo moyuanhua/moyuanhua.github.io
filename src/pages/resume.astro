@@ -4,12 +4,14 @@ import { career, education, skills } from '../data/career';
 
 const BASE = import.meta.env.BASE_URL;
 const EMAIL = 'moyuanhua.ch@gmail.com';
+const SITE_URL = (Astro.site ?? new URL('https://moyuanhua.github.io')).href.replace(/\/$/, '');
 ---
 
 <BaseLayout
   title="简历 · 莫远华"
   description="莫远华（Murphy Mo）：11 年后端。做过在线问诊、社区约号、独立站售前 AI 和建站提效。带过 6 人团队，自己创业失败过一次。"
   ogType="profile"
+  alternates={[{ hreflang: 'en', href: `${SITE_URL}/en/resume/` }, { hreflang: 'x-default', href: `${SITE_URL}/resume/` }]}
 >
   <article class="grid pt-14 md:grid-cols-[150px_1fr] md:gap-x-10">
     <aside class="hidden md:block">

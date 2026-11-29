@@ -28,6 +28,9 @@ export const GET: APIRoute = async ({ site }) => {
   for (const n of notes) out.push(`- [${n.data.title}](${abs(`/notes/${n.id}`)}): ${n.data.description ?? n.data.title}`);
   out.push('', '## 项目', '');
   for (const p of projects) out.push(`- [${p.data.title}](${abs(`/projects/${p.id}`)}): ${p.data.description}`);
+  out.push('', '## English', '');
+  out.push(`- [Murphy Mo — backend × AI in production](${abs('/en')}): positioning and key numbers for international readers`);
+  out.push(`- [Resume (English)](${abs('/en/resume')}): 11 years backend; presales AI and storefront-build automation at Anker`);
   out.push('', '## 全文', '');
   out.push(`- [llms-full.txt](${abs('/llms-full.txt')}): 所有文章与短记的完整内容`, '');
   out.push('## 联系', '');

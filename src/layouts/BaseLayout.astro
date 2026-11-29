@@ -6,6 +6,11 @@ import '@fontsource/geist-mono/400.css';
 import '@fontsource/noto-serif-sc/600.css';
 import '../styles/global.css';
 
+interface NavLink {
+  href: string;
+  label: string;
+}
+
 interface Props {
   title: string;
   description?: string;
@@ -15,20 +20,42 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   tags?: string[];
+  /** 页面语言：zh 默认；en 用于 /en/*（切换报头、页脚与 html lang） */
+  locale?: 'zh' | 'en';
+  /** 覆盖导航（en 页面用）；缺省为中文全站导航 */
+  nav?: NavLink[];
+  /** 覆盖报头的刊号行 */
+  issueLine?: string;
+  /** 品牌字链接目标（en 页面指回 /en/） */
+  homeHref?: string;
+  /** hreflang 备用链接（含 x-default），双向标注 SEO 用 */
+  alternates?: { hreflang: string; href: string }[];
 }
 
 const {
   title,
-  description = '莫远华：11 年后端，现在在安克做独立站的售前 AI 和建站提效。这里写我亲手跑过的事——带数字，不带口号。',
+  description =
+    '莫远华：11 年后端，现在在安克做独立站的售前 AI 和建站提效。这里写我亲手跑过的事——带数字，不带口号。',
   ogType = 'website',
   publishedTime,
   modifiedTime,
   tags = [],
+  locale = 'zh',
+  nav,
+  issueLine,
+  homeHref,
+  alternates = [],
 } = Astro.props;
 
 const BASE = import.meta.env.BASE_URL;
 const SITE_URL = (Astro.site ?? new URL('https://moyuanhua.github.io')).href.replace(/\/$/, '');
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+
+const DEFAULT_DESCRIPTION_EN =
+  'Murphy Mo: backend engineer, 11 years. Currently presales AI and storefront-build automation for a DTC brand. I write only about things I have personally run — with the numbers.';
+
+const finalDescription = locale === 'en' && description === undefined ? DEFAULT_DESCRIPTION_EN : description;
+
 const personId = `${SITE_URL}/#person`;
 const websiteId = `${SITE_URL}/#website`;
 const graph: Record<string, unknown>[] = [
@@ -36,21 +63,21 @@ const graph: Record<string, unknown>[] = [
     '@type': 'WebSite',
     '@id': websiteId,
     url: SITE_URL,
-    name: '莫远华',
-    description,
-    inLanguage: 'zh-CN',
+    name: locale === 'en' ? 'Murphy Mo' : '莫远华',
+    description: finalDescription,
+    inLanguage: locale === 'en' ? 'en' : 'zh-CN',
     publisher: { '@id': personId },
   },
   {
     '@type': 'Person',
     '@id': personId,
     name: '莫远华',
-    alternateName: 'moyuanhua',
+    alternateName: 'Murphy Mo / moyuanhua',
     url: SITE_URL,
     email: 'moyuanhua.ch@gmail.com',
     sameAs: ['https://github.com/moyuanhua'],
-    jobTitle: '后端工程师 · AI 应用与交付',
-    description: '11 年后端。现在在安克做独立站的售前 AI 与建站提效。',
+    jobTitle: 'Backend Engineer · AI Applications & Delivery',
+    description: '11 years backend. Presales AI and storefront-build automation for DTC commerce.',
   },
 ];
 if (ogType === 'article') {
@@ -58,9 +85,9 @@ if (ogType === 'article') {
     '@type': 'BlogPosting',
     '@id': `${canonical}#article`,
     headline: title,
-    description,
+    description: finalDescription,
     url: canonical,
-    inLanguage: 'zh-CN',
+    inLanguage: locale === 'en' ? 'en' : 'zh-CN',
     mainEntityOfPage: canonical,
     author: { '@id': personId },
     isPartOf: { '@id': websiteId },
@@ -71,13 +98,17 @@ if (ogType === 'article') {
 }
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
 
-const navLinks = [
+const defaultNav: NavLink[] = [
   { href: `${BASE}posts`, label: '文章' },
   { href: `${BASE}notes`, label: '短记' },
   { href: `${BASE}projects`, label: '项目' },
   { href: `${BASE}resume`, label: '简历' },
   { href: `${BASE}about`, label: '关于' },
 ];
+const navLinks = nav ?? defaultNav;
+const mastLine =
+  issueLine ?? (locale === 'en' ? 'Vol. 02 / 2026 | Backend · AI in production · DTC' : 'Vol. 02 / 2026 ｜ 后端 · AI 落地 · 独立站');
+
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => {
   const norm = href.replace(/\/$/, '') || '/';
@@ -87,35 +118,36 @@ const year = new Date().getFullYear();
 ---
 
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang={locale === 'en' ? 'en' : 'zh-CN'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="description" content={description} />
+    <meta name="description" content={finalDescription} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} sizes="any" />
     <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
     <link rel="alternate" type="application/rss+xml" title="莫远华" href={`${BASE}rss.xml`} />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="莫远华" />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={finalDescription} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={finalDescription} />
     <script type="application/ld+json" set:html={jsonLd} />
   </head>
   <body class="bg-paper text-ink min-h-screen flex flex-col font-body antialiased">
     <!-- 报头 -->
     <header class="mx-auto w-full max-w-[1000px] px-6 sm:px-10">
       <div class="mt-9 flex flex-wrap items-end justify-between gap-x-10 gap-y-3 border-b border-line-strong pb-3.5">
-        <a href={BASE} class="font-heading text-[26px] font-semibold leading-none tracking-[0.06em] text-ink">
-          莫远华<span class="ml-0.5 align-super text-[13px] text-accent">·</span>
+        <a href={homeHref ?? BASE} class="font-heading text-[26px] font-semibold leading-none tracking-[0.06em] text-ink">
+          {locale === 'en' ? 'Murphy Mo' : '莫远华'}<span class="ml-0.5 align-super text-[13px] text-accent">·</span>
         </a>
-        <p class="kicker hidden pb-0.5 md:block">Vol. 02 / 2026 ｜ 后端 · AI 落地 · 独立站</p>
+        <p class="kicker hidden pb-0.5 md:block">{mastLine}</p>
         <nav class="flex gap-5">
           {navLinks.map((link) => (
             <a
@@ -141,7 +173,7 @@ const year = new Date().getFullYear();
     <!-- 页脚 -->
     <footer class="mx-auto w-full max-w-[1000px] px-6 sm:px-10">
       <div class="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line-strong py-5">
-        <p class="kicker">© {year} 莫远华 · 本刊不定期</p>
+        <p class="kicker">© {year} {locale === 'en' ? 'Murphy Mo · published irregularly' : '莫远华 · 本刊不定期'}</p>
         <div class="flex flex-wrap gap-x-5 gap-y-1">
           <a href="mailto:moyuanhua.ch@gmail.com" class="kicker hover:text-accent">moyuanhua.ch@gmail.com</a>
           <a href="https://github.com/moyuanhua" target="_blank" rel="noopener noreferrer" class="kicker hover:text-accent">GitHub</a>

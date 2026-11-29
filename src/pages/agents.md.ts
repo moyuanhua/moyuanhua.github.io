@@ -24,6 +24,7 @@ export const GET: APIRoute = ({ site }) => {
 - [RSS](${abs('/rss.xml')}) —— 订阅源
 - ${abs('/sitemap-index.xml')} —— 站点地图
 - [文章](${abs('/posts')}) / [短记](${abs('/notes')}) / [项目](${abs('/projects')}) / [简历](${abs('/resume')})
+- [English home](${abs('/en')}) —— positioning + key numbers for international readers; English resume at ${abs('/en/resume')}
 
 ## 主要主题
 

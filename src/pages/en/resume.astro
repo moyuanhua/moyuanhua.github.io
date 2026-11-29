@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const BASE = import.meta.env.BASE_URL;
+const SITE_URL = (Astro.site ?? new URL('https://moyuanhua.github.io')).href.replace(/\/$/, '');
+
+const career = [
+  {
+    period: '2021.12 — now',
+    org: 'Anker Innovations',
+    role: 'Software Engineer (backend) · DTC storefronts',
+    bullets: [
+      'Presales AI: session scenario classification, after-sales questions turned into pre-sales recommendations, content-gap discovery.',
+      'Storefront-build AI: process baselines, single-point automation growing into chain automation, regression via eval sets.',
+    ],
+    current: true,
+  },
+  {
+    period: '2019.05 — 2021.07',
+    org: "Xi'an Turing Network Technology",
+    role: 'Node.js backend lead · team of 6',
+    bullets: [
+      'Community appointment scheduling: capacity planning, slot inventory, concurrency control.',
+      'Online pediatric health consultation: live chat plus consultation flow, staffed by in-house dietitians.',
+    ],
+  },
+  {
+    period: '2018.12 — 2019.04',
+    org: "Xi'an Hubble Information Technology (own startup)",
+    role: 'Co-founder · 3-person team',
+    bullets: [
+      'A booking mini-program for small training centers, zero to launch in about three months.',
+      'Never took off: the partner centers backed out; the team had no marketing muscle.',
+    ],
+  },
+  { period: '2017.06 — 2018.11', org: 'Shanghai Sangao Computer Center', role: '.NET developer' },
+  { period: '2015.06 — 2017.03', org: 'Shanghai Aerospace Power Technology Engineering', role: 'Software developer' },
+];
+---
+
+<BaseLayout
+  title="Resume · Murphy Mo"
+  description="Murphy Mo (Mo Yuanhua): backend engineer, 11 years. Online consultation systems, community appointment scheduling, presales AI and storefront-build automation for DTC. Led a team of 6; failed a startup of my own."
+  ogType="profile"
+  locale="en"
+  homeHref={`${BASE}en/`}
+  issueLine="Vol. 02 / 2026 | Backend · AI in production · DTC"
+  nav={[
+    { href: `${BASE}en/`, label: 'Home' },
+    { href: BASE, label: '中文' },
+  ]}
+  alternates={[
+    { hreflang: 'zh-CN', href: `${SITE_URL}/resume/` },
+    { hreflang: 'x-default', href: `${SITE_URL}/resume/` },
+  ]}
+>
+  <article class="grid pt-14 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <aside class="hidden md:block">
+      <div class="sticky top-8 space-y-6">
+        <div>
+          <p class="kicker border-l-2 border-line-strong pl-2.5">Name</p>
+          <p class="mt-1.5 pl-[13px] text-[12px] text-muted">Mo Yuanhua / Murphy Mo</p>
+        </div>
+        <div>
+          <p class="kicker border-l-2 border-line-strong pl-2.5">Focus</p>
+          <p class="mt-1.5 pl-[13px] text-[12px] leading-[1.7] text-muted">Backend · AI applications &amp; delivery</p>
+        </div>
+        <div>
+          <p class="kicker border-l-2 border-line-strong pl-2.5">Years</p>
+          <p class="mt-1.5 pl-[13px] font-mono text-[12px] text-muted">2015 —</p>
+        </div>
+        <div>
+          <p class="kicker border-l-2 border-line-strong pl-2.5">Contact</p>
+          <a href="mailto:moyuanhua.ch@gmail.com" class="mt-1.5 block pl-[13px] font-mono text-[12px] break-all text-accent hover:underline">moyuanhua.ch@gmail.com</a>
+          <a href="https://github.com/moyuanhua" target="_blank" rel="noopener noreferrer" class="mt-1 block pl-[13px] font-mono text-[12px] text-accent hover:underline">GitHub ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="min-w-0">
+      <header class="border-b border-line pb-8">
+        <h1 class="font-heading text-[clamp(30px,4vw,40px)] font-semibold text-ink">Resume</h1>
+        <p class="mt-3 text-[15px] text-muted">Mo Yuanhua / Murphy Mo | Backend Engineer · AI Applications &amp; Delivery | 11 years</p>
+      </header>
+
+      <div class="prose-content max-w-[46em] pt-8">
+        <p>Writing code since 2015 — .NET first, Node for most of it since.</p>
+        <p>
+          In 2018 two partners and I built a booking mini-program for training centers. The tech shipped in three
+          months; the centers that had committed to us never showed, and we had no budget for marketing. That's when
+          I first learned: <strong>a shipped system and a used system are separated by a very long distance.</strong>
+        </p>
+        <p>
+          In 2019 I led a six-person backend team at a community-services company — appointment scheduling and an
+          online pediatric consultation system. End of 2021 I joined Anker for cross-border DTC. Today my work is two
+          things: presales AI for our storefront, and using AI to compress the storefront-build process.
+        </p>
+
+        <h2>What I own now</h2>
+
+        <h3>Presales AI for our DTC storefront (owned end-to-end, one PM)</h3>
+        <p>
+          Shoppers rarely open with "which one should I buy". Most sessions start as
+          "does this have accessories", "will it fit my older unit", "mine broke — how do I fix it".
+          We classify sessions by problem scenario, solve the actual problem first, then recommend.
+        </p>
+        <p>
+          A side finding worth more than the bot itself: what product pages lack isn't marketing copy — it's
+          <strong>compatibility tables, troubleshooting guides and parts lists</strong>. Whatever users ask about is
+          what the page should carry. No platform template provides that; we build it ourselves.
+        </p>
+
+        <h3>Storefront-build AI (owned for the year)</h3>
+        <p>
+          Not full-chain automation on day one. First we decomposed the build into 8–12 steps and measured each
+          step's current cost, owner and rework hotspot. Then we automated only the dirtiest one, ran it on real
+          stores, and waited to see whether the cycle actually moved before extending further.
+        </p>
+
+        <h2>People and scope carried</h2>
+        <ul>
+          <li>2019–2021: led 6 (2 backend / 2 frontend / 1 UI / 1 QA), shipped community scheduling and online consultation systems.</li>
+          <li>2018: own startup, 3-person team, all tech owned by me — mini-program, backend, deployment.</li>
+          <li>Now: presales AI with one PM, pushed from requirements to launch solo.</li>
+        </ul>
+
+        <h2>Production scars</h2>
+        <p>Three failures from messaging-platform and agent integration work. None of them raised an error — each was quietly wrong, and expensive precisely because quiet:</p>
+        <ul>
+          <li>A system-reused PID made a stale lock look valid; sessions deadlocked forever → locks now keyed per session, not per PID.</li>
+          <li>The platform redelivered a message late; an expired command executed as new → a 120-second validity window now drops stale commands outright.</li>
+          <li>Field names differed across two sides; the fallback branch failed silently → strict field validation. Fail loudly instead of degrading quietly.</li>
+        </ul>
+        <p>Common trait: they don't error, so they cost the most. Since then, my integrations prefer explicit failure.</p>
+
+        <h2>Work history</h2>
+      </div>
+
+      <!-- Timeline: scannable in one screen -->
+      <div class="mt-2">
+        {career.map((job) => (
+          <div class="grid grid-cols-[130px_1fr] border-b border-line py-4">
+            <p class={`kicker pt-1 ${job.current ? 'text-accent' : ''}`}>{job.period}</p>
+            <div>
+              <h4 class="text-[15px] font-semibold text-ink">{job.org}</h4>
+              {job.role && <p class="mt-0.5 text-[12.5px] text-muted">{job.role}</p>}
+              {job.bullets && (
+                <ul class="mt-2 list-none space-y-1 p-0">
+                  {job.bullets.map((b) => (
+                    <li class="relative pl-3.5 text-[13px] leading-[1.7] text-muted before:absolute before:left-0 before:text-accent before:content-['—']">{b}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="prose-content max-w-[46em] pt-8">
+        <h2>What I can do</h2>
+        <ul>
+          <li>Backend: Node / TypeScript, Go for services; APIs, long-lived connections, data consistency.</li>
+          <li>AI applications: LangGraph / LangChain, RAG, agent tool-calling with fallbacks, eval sets.</li>
+          <li>Domain: Shopify DTC storefronts, presales conversation systems.</li>
+          <li>Delivery: turning fuzzy requirements into a buildable scope — and deciding what not to build.</li>
+        </ul>
+
+        <h2>Writing and building</h2>
+        <ul>
+          <li>
+            <a href={`${BASE}posts/ai-visibility-77-stores/`}>I audited 77 storefronts for AI discoverability</a> (中文) —
+            median score 53; more than half the stores sit on the platform's default files.
+          </li>
+          <li>
+            <a href={`${BASE}posts/ai-in-independent-store/`}>Where AI actually pays off in a storefront</a> (中文) —
+            supply side and demand side must form one loop.
+          </li>
+          <li>
+            <a href={`${BASE}projects/geo-landing/`}>geo-landing</a> —
+            enter a domain, get an AI-discoverability score. Free self-check.
+          </li>
+          <li>
+            <a href={`${BASE}projects/opencode-feishu-plugin/`}>opencode-feishu-plugin</a> —
+            a coding agent wired into team chat; no listening ports, no group permissions.
+          </li>
+        </ul>
+
+        <h2>Education</h2>
+        <p>Shanghai Second Polytechnic University — B.Eng., Computer Science &amp; Technology, full-time, 2011.09 – 2015.06.</p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

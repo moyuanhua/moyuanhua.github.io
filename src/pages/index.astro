@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { career } from '../data/career';
 
 const BASE = import.meta.env.BASE_URL;
+const SITE_URL = (Astro.site ?? new URL('https://moyuanhua.github.io')).href.replace(/\/$/, '');
 
 const posts = (await getCollection('posts'))
   .filter((p) => !p.data.draft)
@@ -30,7 +31,7 @@ const dateFmt = (d: Date) =>
   d.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replaceAll('/', '.');
 ---
 
-<BaseLayout title="莫远华 · 把 AI 落进生意里" description="11 年后端，现在在安克做独立站的售前 AI 和建站提效。这里写我亲手跑过的事——带数字，不带口号。">
+<BaseLayout title="莫远华 · 把 AI 落进生意里" description="11 年后端，现在在安克做独立站的售前 AI 和建站提效。这里写我亲手跑过的事——带数字，不带口号。" alternates={[{ hreflang: 'en', href: `${SITE_URL}/en/` }, { hreflang: 'x-default', href: `${SITE_URL}/` }]}>
   <!-- 导言 -->
   <section class="grid gap-y-2 border-b border-line pt-16 pb-7 md:grid-cols-[150px_1fr] md:gap-x-10">
     <p class="kicker pt-3">本期导言</p>

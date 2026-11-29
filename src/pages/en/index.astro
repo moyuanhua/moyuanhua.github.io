@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const BASE = import.meta.env.BASE_URL;
+const SITE_URL = (Astro.site ?? new URL('https://moyuanhua.github.io')).href.replace(/\/$/, '');
+
+const projects = (await getCollection('projects'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => {
+    if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+    return a.data.order - b.data.order;
+  });
+
+// EN one-liners keyed by project id; fall back to the zh description.
+const enLines: Record<string, { tagline: string; description: string }> = {
+  opentask: {
+    tagline: 'Tasks for agents, approval by humans',
+    description:
+      'A lightweight task system built for AI-agent collaboration: you define and start tasks, the agent executes, then comes back for your approval.',
+  },
+  'opencode-feishu-plugin': {
+    tagline: 'A coding agent wired into team chat',
+    description:
+      'Each chat thread becomes an agent session. No inbound network port, no group-level permissions; decisions come back as interactive cards.',
+  },
+  'geo-landing': {
+    tagline: 'AI-discoverability audit for storefronts',
+    description:
+      'Enter a domain, get a score: the five entry files AI shopping agents look for, and an actionable fix list. Free self-check.',
+  },
+  'copilot-openai-compatible': {
+    tagline: 'One endpoint, existing toolchains',
+    description:
+      'An OpenAI-compatible endpoint over GitHub Copilot, so the tools you already use can keep working unchanged.',
+  },
+};
+
+// Key numbers — kept in sync with the published 77-store study.
+const figures = [
+  { v: '77', l: 'Shopify stores audited for AI discoverability' },
+  { v: '53', l: 'median score, out of 100' },
+  { v: '9', l: 'stores that wrote their own content' },
+  { v: '12→6', l: 'storefront build steps — the compression target' },
+];
+
+const career = [
+  {
+    period: '2021.12 — now',
+    org: 'Anker Innovations',
+    role: 'Software Engineer (backend), DTC storefronts',
+    desc: 'Presales AI and storefront-build automation, shipped end to end.',
+  },
+  {
+    period: '2019 — 2021',
+    org: "Xi'an Turing Network Technology",
+    role: 'Node.js backend lead, team of 6',
+    desc: 'Community appointment scheduling and an online pediatric consultation system.',
+  },
+  {
+    period: '2018',
+    org: 'Own startup · 3 founders',
+    role: 'Co-founder, owned all tech',
+    desc: 'A booking mini-program for training centers. Tech shipped in 3 months; the market side never showed up.',
+  },
+];
+---
+
+<BaseLayout
+  title="Murphy Mo · backend × AI in production"
+  description="Backend engineer, 11 years. Currently at Anker: presales AI and storefront-build automation for our DTC store, shipped end-to-end. I write only about things I have personally run — with the numbers."
+  locale="en"
+  homeHref={`${BASE}en/`}
+  issueLine="Vol. 02 / 2026 | Backend · AI in production · DTC"
+  nav={[
+    { href: `${BASE}en/resume`, label: 'Resume' },
+    { href: BASE, label: '中文' },
+  ]}
+  alternates={[
+    { hreflang: 'zh-CN', href: `${SITE_URL}/` },
+    { hreflang: 'x-default', href: `${SITE_URL}/` },
+  ]}
+>
+  <!-- The short version -->
+  <section class="grid gap-y-2 border-b border-line pt-16 pb-7 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <p class="kicker pt-3">The short version</p>
+    <div>
+      <h1 class="font-heading text-[clamp(34px,4.6vw,52px)] font-semibold leading-[1.24] tracking-[0.01em] text-ink">
+        I put AI into the business,<br />then measure <em class="not-italic text-accent">whether it paid</em>.
+      </h1>
+      <p class="mt-5 max-w-[36em] text-[16.5px] leading-[1.85] text-muted">
+        Backend engineer, 11 years — .NET first, Node since. Currently at Anker Innovations: presales AI and
+        storefront-build automation for our DTC brand, each owned from requirements to launch. No opinion roundups
+        here; only things I've personally run, with the numbers attached.
+      </p>
+    </div>
+  </section>
+
+  <!-- Key numbers -->
+  <section class="grid gap-y-2 border-b border-line py-7 md:grid-cols-[150px_1fr] md:gap-x-10">
+    <p class="kicker pt-2">Key numbers</p>
+    <div class="grid grid-cols-2 gap-x-7 gap-y-6 sm:grid-cols-4">
+      {figures.map((f) => (
+        <div>
+          <div class="font-mono text-[30px] leading-none font-medium tracking-[-0.02em] text-ink">{f.v}</div>
+          <div class="mt-2 text-[11.5px] leading-snug text-faint">{f.l}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <div class="grid md:grid-cols-[150px_1fr] md:gap-x-10">
+    <!-- Rail -->
+    <aside class="hidden pt-10 md:block">
+      <p class="kicker border-l-2 border-line-strong pl-2.5">Now</p>
+      <p class="mt-2 text-[11.5px] leading-[1.7] text-faint">
+        Presales AI for our DTC storefront — one PM, owned requirements-to-launch solo.
+      </p>
+      <p class="kicker mt-6 border-l-2 border-line-strong pl-2.5">Writing</p>
+      <p class="mt-2 text-[11.5px] leading-[1.7] text-faint">
+        Whether storefront builds can go from 12 steps to 6 with AI.
+      </p>
+      <p class="kicker mt-6 border-l-2 border-line-strong pl-2.5">Index</p>
+      <p class="mt-2 font-mono text-[11px] leading-[2] text-faint">
+        Projects {String(projects.length).padStart(2, '0')}<br />
+        Career 2015 —<br />
+        Essays — in Chinese
+      </p>
+    </aside>
+
+    <div class="min-w-0">
+      <!-- Projects -->
+      <section class="pt-10">
+        <div class="sec-head">
+          <h2>Projects</h2>
+          <a href={`${BASE}projects`} class="kicker hover:text-accent">All {String(projects.length).padStart(2, '0')} (中文) →</a>
+        </div>
+        <div class="grid sm:grid-cols-2">
+          {projects.map((project, i) => (
+            <a
+              href={`${BASE}projects/${project.id}`}
+              class={`group block border-b border-line py-5 no-underline ${i % 2 === 0 ? 'sm:pr-7 sm:border-r' : 'sm:pl-7'}`}
+            >
+              <p class="kicker text-accent">{String(i + 1).padStart(2, '0')}</p>
+              <h4 class="mt-1.5 font-heading text-[17px] font-semibold text-ink group-hover:text-accent">{project.data.title}</h4>
+              <p class="mt-1 text-[13px] leading-[1.7] text-muted">
+                {(enLines[project.id] ?? { description: project.data.description }).description}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <!-- Career -->
+      <section class="pt-14">
+        <div class="sec-head">
+          <h2>Career</h2>
+          <a href={`${BASE}en/resume`} class="kicker hover:text-accent">Full resume →</a>
+        </div>
+        {career.map((job) => (
+          <div class="grid grid-cols-[130px_1fr] border-b border-line py-4">
+            <p class={`kicker pt-1 ${job.period.includes('now') ? 'text-accent' : ''}`}>{job.period}</p>
+            <div>
+              <h4 class="text-[15px] font-semibold text-ink">{job.org}</h4>
+              <p class="mt-0.5 text-[13px] leading-[1.7] text-muted">{job.role} — {job.desc}</p>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <!-- Reach me -->
+      <section class="pt-14">
+        <div class="sec-head">
+          <h2>Reach me</h2>
+        </div>
+        <div class="grid gap-y-3 py-6 sm:grid-cols-3 sm:gap-x-7">
+          <a href="mailto:moyuanhua.ch@gmail.com" class="font-mono text-[13px] text-accent hover:underline">moyuanhua.ch@gmail.com</a>
+          <a href="https://github.com/moyuanhua" target="_blank" rel="noopener noreferrer" class="font-mono text-[13px] text-accent hover:underline">github.com/moyuanhua ↗</a>
+          <a href={`${BASE}en/resume`} class="font-mono text-[13px] text-accent hover:underline">Resume (English) →</a>
+        </div>
+        <p class="mt-4 max-w-[42em] text-[13px] leading-[1.8] text-faint">
+          If you're building for the cross-border storefront world and something in the data keeps quietly breaking —
+          that's the kind of work I take.
+        </p>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
